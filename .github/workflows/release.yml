@@ -44,6 +44,27 @@ jobs:
           (cd dist && sha256sum vpsinspect_* > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
 
+      - name: Generate SBOM (SPDX JSON)
+        uses: anchore/sbom-action@49f3c685e9585d4135d4a17bd5cc91b3c2eaa4f7 # v0.14.0
+        with:
+          path: dist/
+          format: spdx-json
+          output-file: dist/sbom.spdx.json
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@d410c4a756a4f772e6d909fb1798aae19259341e # v3.8.2
+
+      - name: Cosign sign release blobs (keyless)
+        run: |
+          set -euo pipefail
+          cd dist
+          cosign sign-blob --yes --bundle SHA256SUMS.txt.cosign.bundle SHA256SUMS.txt
+          cosign sign-blob --yes --bundle sbom.spdx.json.cosign.bundle sbom.spdx.json
+          for f in vpsinspect_*; do
+            [[ -f "$f" ]] || continue
+            cosign sign-blob --yes --bundle "${f}.cosign.bundle" "$f"
+          done
+
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
