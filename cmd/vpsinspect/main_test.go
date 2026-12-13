@@ -30,4 +30,7 @@ func TestMainVersionJSON(t *testing.T) {
 	if out == "" || out[0] != '{' {
 		t.Fatalf("expected JSON object, got %q", out)
 	}
+	if !bytes.Contains(buf.Bytes(), []byte(`"facts"`)) {
+		t.Fatalf("expected facts in JSON, got %q", out)
+	}
 }
