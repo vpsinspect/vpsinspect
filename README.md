@@ -8,12 +8,18 @@ Read-only Linux VPS security inspection and scoring (Go, `CGO_ENABLED=0` static 
 
 ## Build (local)
 
+**End users:** install a [release binary](https://github.com/vpsinspect/vpsinspect/releases) — no Go required.
+
+**From source:** `make` runs `scripts/ensure-go.sh` first. If Go **1.26+** is not on your `PATH`, it downloads **1.26.12** into `.tools/go` (repo-local, no `sudo`).
+
 ```bash
 make vendor build
 ./vpsinspect --version
 ./vpsinspect              # e.g. Ubuntu 24.04.3 LTS
 ./vpsinspect --json       # OS facts as JSON
 ```
+
+Needs `curl`, `tar`, and network on the **first** build only (to fetch the toolchain).
 
 ## Verify a release (after `v0.0.1+`)
 
