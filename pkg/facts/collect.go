@@ -12,9 +12,9 @@ type Facts struct {
 
 // Collect reads local system facts. Today: /etc/os-release only.
 func Collect() (Facts, error) {
-	osInfo, err := readOSRelease("/etc/os-release")
+	osInfo, err := loadOSRelease("/etc/os-release")
 	if err != nil {
-		osInfo, err = readOSRelease("/usr/lib/os-release")
+		osInfo, err = loadOSRelease("/usr/lib/os-release")
 		if err != nil {
 			return Facts{}, err
 		}
@@ -22,11 +22,24 @@ func Collect() (Facts, error) {
 	return Facts{OS: osInfo}, nil
 }
 
-func readOSRelease(path string) (OSInfo, error) {
-	f, err := os.Open(path)
+func loadOSRelease(path string) (OSInfo, error) {
+	var (
+		f   *os.File
+		err error
+	)
+	switch path {
+	case "/etc/os-release":
+		f, err = os.Open("/etc/os-release") //nolint:gosec // fixed system path
+	case "/usr/lib/os-release":
+		f, err = os.Open("/usr/lib/os-release") //nolint:gosec // fixed system path
+	default:
+		return OSInfo{}, fmt.Errorf("unsupported os-release path %q", path)
+	}
 	if err != nil {
 		return OSInfo{}, fmt.Errorf("open %s: %w", path, err)
 	}
-	defer f.Close()
+	defer func() {
+		_ = f.Close()
+	}()
 	return parseOSRelease(f)
 }
