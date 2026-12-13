@@ -44,15 +44,23 @@ jobs:
           (cd dist && sha256sum vpsinspect_* > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
 
-      - name: Generate SBOM (SPDX JSON)
-        uses: anchore/sbom-action@49f3c685e9585d4135d4a17bd5cc91b3c2eaa4f7 # v0.14.0
-        with:
-          path: dist/
-          format: spdx-json
-          output-file: dist/sbom.spdx.json
+      - name: Install cosign and Syft (pinned release binaries)
+        run: |
+          set -euo pipefail
+          COSIGN_VERSION=3.1.6
+          SYFT_VERSION=1.57.2
+          curl -fsSL -o cosign "https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}/cosign-linux-amd64"
+          chmod +x cosign
+          sudo mv cosign /usr/local/bin/cosign
+          curl -fsSL "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz" | tar -xz syft
+          sudo mv syft /usr/local/bin/syft
+          cosign version
+          syft version
 
-      - name: Install cosign
-        uses: sigstore/cosign-installer@d410c4a756a4f772e6d909fb1798aae19259341e # v3.8.2
+      - name: Generate SBOM (SPDX JSON)
+        run: |
+          set -euo pipefail
+          syft scan dir:dist -o spdx-json=dist/sbom.spdx.json
 
       - name: Cosign sign release blobs (keyless)
         run: |
