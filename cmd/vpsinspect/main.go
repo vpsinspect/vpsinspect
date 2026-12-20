@@ -9,6 +9,7 @@ import (
 
 	"github.com/vpsinspect/vpsinspect/pkg/checks"
 	"github.com/vpsinspect/vpsinspect/pkg/facts"
+	"github.com/vpsinspect/vpsinspect/pkg/guide"
 	"github.com/vpsinspect/vpsinspect/pkg/version"
 )
 
@@ -24,6 +25,8 @@ func main() {
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Bool("no-color", false, "disable color output (plain text is already uncoloured)")
 	jsonOut := flag.Bool("json", false, "print facts, checks, and summary as JSON")
+	guideOut := flag.Bool("guide", false, "print a prioritized hardening playbook after the audit")
+	guideOnly := flag.Bool("guide-only", false, "print only the hardening playbook (no per-check audit lines)")
 	flag.Parse()
 
 	if *showVersion {
@@ -56,7 +59,19 @@ func main() {
 		return
 	}
 
+	if *guideOnly {
+		fmt.Print(guide.FormatText(guide.Build(collected, results, summary)))
+		return
+	}
+
+	if !*guideOut {
+		renderText(collected, results, summary)
+		return
+	}
+
 	renderText(collected, results, summary)
+	fmt.Println()
+	fmt.Print(guide.FormatText(guide.Build(collected, results, summary)))
 }
 
 func renderText(f facts.Facts, results []checks.Result, s checks.Summary) {
