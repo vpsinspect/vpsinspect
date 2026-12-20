@@ -22,9 +22,23 @@ Read-only Linux VPS security inspection and scoring (Go, `CGO_ENABLED=0` static 
 
 JSON output also includes raw `facts` (OS, host, SSH, firewall, listeners, users, Docker, web, updates) so downstream tooling can inspect the evidence.
 
+## One-command audit
+
+On a Linux VPS (`amd64` or `arm64`), run the read-only audit as root:
+
+```bash
+curl -fsSL https://github.com/vpsinspect/vpsinspect/releases/latest/download/audit.sh | sudo bash
+```
+
+`audit.sh` is published as a versioned GitHub Release asset alongside the binaries. It downloads the matching binary for the host architecture, verifies its SHA-256 against the release's `SHA256SUMS.txt`, confirms the binary version matches the release tag, runs the audit, and removes the temporary download. If `cosign` is installed, it also verifies the keyless signature before running. Flags are passed through to `vpsinspect`, for example JSON output:
+
+```bash
+curl -fsSL https://github.com/vpsinspect/vpsinspect/releases/latest/download/audit.sh | sudo bash -s -- --json
+```
+
 ## Build
 
-**End users:** install a [release binary](https://github.com/vpsinspect/vpsinspect/releases) — no Go required.
+**End users:** use the one-command audit above or download a [release binary](https://github.com/vpsinspect/vpsinspect/releases); no Go required.
 
 **From source:** `make` runs `scripts/ensure-go.sh` first. If Go **1.26+** is not on your `PATH`, it downloads **1.26.12** into `.tools/go` (repo-local, no `sudo`).
 
@@ -105,7 +119,9 @@ VPSINSPECT_BIN=./vpsinspect bash test/integration/network_hermetic_test.sh
 
 The integration test runs the binary in an isolated network namespace to prove it needs no outbound connectivity.
 
-## Verify a release (after `v0.0.1+`)
+## Verify a release
+
+Release assets include `SHA256SUMS.txt`, Cosign bundles, an SPDX SBOM, and GitHub build-provenance attestations.
 
 ```bash
 gh attestation verify dist/vpsinspect_* -R vpsinspect/vpsinspect
