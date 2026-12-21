@@ -20,7 +20,7 @@ func TestRenderRichContainsEmojiAndScore(t *testing.T) {
 	var buf bytes.Buffer
 	Render(&buf, f, results, summary, Options{Plain: false, Color: false, Animate: false})
 	out := buf.String()
-	for _, want := range []string{"📖", "✅", "Chapter by chapter", "Copy block for an AI assistant", "Read-only audit"} {
+	for _, want := range []string{"📖", "✅", "Chapter by chapter", "Copy block for an AI assistant", "Start here if you want 100/100", "Read-only audit"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("expected %q in rich output:\n%s", want, out)
 		}
