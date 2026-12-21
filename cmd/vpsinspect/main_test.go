@@ -9,6 +9,7 @@ import (
 
 	"github.com/vpsinspect/vpsinspect/pkg/checks"
 	"github.com/vpsinspect/vpsinspect/pkg/facts"
+	"github.com/vpsinspect/vpsinspect/pkg/report"
 )
 
 func TestMainVersionJSON(t *testing.T) {
@@ -56,7 +57,7 @@ func TestRenderText(t *testing.T) {
 		t.Fatal(err)
 	}
 	os.Stdout = w
-	renderText(f, results, summary)
+	report.Render(os.Stdout, f, results, summary, report.Options{Plain: true})
 	_ = w.Close()
 	os.Stdout = oldOut
 
