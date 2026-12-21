@@ -21,20 +21,20 @@ func renderRich(w io.Writer, f facts.Facts, results []checks.Result, s checks.Su
 		}
 	}
 
-	fmt.Fprintln(w)
-	fmt.Fprintln(w, st.bold("  📖  VPS security snapshot"))
-	fmt.Fprintln(w, st.dim("  ─────────────────────────────────────────────────────"))
+	outPrintln(w)
+	outPrintln(w, st.bold("  📖  VPS security snapshot"))
+	outPrintln(w, st.dim("  ─────────────────────────────────────────────────────"))
 	pause(60 * time.Millisecond)
 
-	fmt.Fprintf(w, "\n  %s %s\n", st.cyan("🔍"), st.bold(toolHeader()))
-	fmt.Fprintf(w, "  %s %s\n", st.dim("🖥"), hostLine(f))
+	outPrintf(w, "\n  %s %s\n", st.cyan("🔍"), st.bold(toolHeader()))
+	outPrintf(w, "  %s %s\n", st.dim("🖥"), hostLine(f))
 	if !f.Host.Root {
-		fmt.Fprintf(w, "  %s %s\n", st.yellow("🔒"), st.dim("Running without root — some checks may be skipped."))
+		outPrintf(w, "  %s %s\n", st.yellow("🔒"), st.dim("Running without root — some checks may be skipped."))
 	}
 	pause(80 * time.Millisecond)
 
-	fmt.Fprintln(w)
-	fmt.Fprintf(w, "  %s\n", st.bold("  Your score"))
+	outPrintln(w)
+	outPrintf(w, "  %s\n", st.bold("  Your score"))
 	score := s.Score
 	if score < 0 {
 		score = 0
@@ -42,50 +42,49 @@ func renderRich(w io.Writer, f facts.Facts, results []checks.Result, s checks.Su
 	if score > 100 {
 		score = 100
 	}
-	fmt.Fprintf(w, "  %s  %s\n", scoreBar(score, opts.Color), st.bold(fmt.Sprintf("%d / 100", s.Score)))
+	outPrintf(w, "  %s  %s\n", scoreBar(score, opts.Color), st.bold(fmt.Sprintf("%d / 100", s.Score)))
 	if s.Grade != "N/A" {
-		fmt.Fprintf(w, "  %s  %s\n", gradeBadge(s.Grade, st), st.dim(gradeTagline(s.Grade)))
+		outPrintf(w, "  %s  %s\n", gradeBadge(s.Grade, st), st.dim(gradeTagline(s.Grade)))
 	} else {
-		fmt.Fprintf(w, "  %s\n", st.dim("  Grade not available — not enough checks could be scored."))
+		outPrintf(w, "  %s\n", st.dim("  Grade not available — not enough checks could be scored."))
 	}
 	if s.ScoreCapped {
-		fmt.Fprintf(w, "  %s %s\n", st.yellow("⚠"), st.dim(s.CapReason))
+		outPrintf(w, "  %s %s\n", st.yellow("⚠"), st.dim(s.CapReason))
 	}
 	pause(100 * time.Millisecond)
 
-	fmt.Fprintln(w)
-	fmt.Fprintf(w, "  %s\n", summaryChips(s, st))
+	outPrintln(w)
+	outPrintf(w, "  %s\n", summaryChips(s, st))
 	if s.Note != "" {
-		fmt.Fprintf(w, "  %s %s\n", st.dim("ℹ"), st.dim(s.Note))
+		outPrintf(w, "  %s %s\n", st.dim("ℹ"), st.dim(s.Note))
 	}
 	pause(80 * time.Millisecond)
 
-	fmt.Fprintln(w)
-	fmt.Fprintf(w, "  %s\n", st.bold("  Chapter by chapter"))
-	fmt.Fprintln(w, st.dim("  ─────────────────────────────────────────────────────"))
+	outPrintln(w)
+	outPrintf(w, "  %s\n", st.bold("  Chapter by chapter"))
+	outPrintln(w, st.dim("  ─────────────────────────────────────────────────────"))
 
 	for i, r := range results {
 		pause(45 * time.Millisecond)
 		writeCheckCard(w, r, st)
 		if i < len(results)-1 {
-			fmt.Fprintln(w)
+			outPrintln(w)
 		}
 	}
 
 	if s.Skipped > 0 || s.Unknown > 0 {
 		pause(60 * time.Millisecond)
-		fmt.Fprintln(w)
-		fmt.Fprintf(w, "  %s %s\n", st.yellow("💡"),
+		outPrintln(w)
+		outPrintf(w, "  %s %s\n", st.yellow("💡"),
 			st.dim("Re-run with sudo for a fuller picture: sudo vpsinspect"))
 	}
 
 	pause(80 * time.Millisecond)
+	outPrintln(w)
+	outPrintln(w, st.dim("  ─────────────────────────────────────────────────────"))
+	outPrintf(w, "  %s %s\n", st.green("✓"), st.dim("Read-only audit — nothing on this server was changed."))
+	pause(60 * time.Millisecond)
 	writeActionPlan(w, f, results, s, st)
-
-	fmt.Fprintln(w)
-	fmt.Fprintln(w, st.dim("  ─────────────────────────────────────────────────────"))
-	fmt.Fprintf(w, "  %s %s\n", st.green("✓"), st.dim("Read-only audit — nothing on this server was changed."))
-	fmt.Fprintln(w)
 }
 
 type style struct {
@@ -222,20 +221,20 @@ func writeCheckCard(w io.Writer, r checks.Result, st style) {
 	icon := statusIcon(r.Status)
 	cat := categoryIcon(r.Category)
 	title := st.bold(r.Title)
-	fmt.Fprintf(w, "\n  %s %s  %s\n", icon, cat, title)
-	fmt.Fprintf(w, "     %s\n", st.dim(r.ID))
+	outPrintf(w, "\n  %s %s  %s\n", icon, cat, title)
+	outPrintf(w, "     %s\n", st.dim(r.ID))
 
 	line := wrapWords(r.Summary, 64, "     ")
 	for _, l := range line {
-		fmt.Fprintln(w, l)
+		outPrintln(w, l)
 	}
 
 	if r.Status != checks.StatusPass {
 		for _, ev := range r.Evidence {
-			fmt.Fprintf(w, "     %s %s\n", st.dim("•"), ev)
+			outPrintf(w, "     %s %s\n", st.dim("•"), ev)
 		}
 		if r.Recommendation != "" {
-			fmt.Fprintf(w, "     %s %s\n", st.cyan("💡 Fix:"), r.Recommendation)
+			outPrintf(w, "     %s %s\n", st.cyan("💡 Fix:"), r.Recommendation)
 		}
 	}
 }
