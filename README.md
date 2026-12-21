@@ -1,10 +1,31 @@
 # vpsinspect
 
-Read-only Linux VPS security inspection and scoring (Go, `CGO_ENABLED=0` static binaries). It collects local system facts, evaluates a focused set of hardening checks, and prints a human-readable report or JSON.
+**Read-only** Linux VPS security audit: collect local facts, score a focused hardening checklist, and print a report or JSON. No firewall changes, no SSH edits, no outbound network calls.
 
-- **Module path:** `github.com/vpsinspect/vpsinspect`
+| | |
+|---|---|
+| **You want…** | **Use…** |
+| Inspect and score a server | This repo (`vpsinspect` / `audit.sh`) |
+| Step-by-step fixes after an audit | `vpsinspect --guide` or [`securemyvps`](https://github.com/securemyvps/securemyvps) |
+| Apply safe automated remediations | [`securemyvps`](https://github.com/securemyvps/securemyvps) (`plan` / `apply`) |
+
+- **Module path:** `github.com/vpsinspect/vpsinspect` (`go get …@v0.1.3`; release tag **v0.1.1** is canonical for downloads)
 - **License:** MIT
-- **Status:** v0.1 audit pack — first read-only checks for VPS security checklist items **1, 2, 4, 5, 6, and 7**. Item 3 (restricting/closing port 22) is intentionally out of scope.
+- **Status:** v0.1 — read-only checks for checklist items **1, 2, 4, 5, 6, and 7**. Item 3 (restricting/closing port 22) is intentionally out of scope.
+
+## Typical workflow
+
+```text
+  ┌─────────────────────┐         ┌──────────────────────┐
+  │  vpsinspect (here)  │  guide  │  securemyvps         │
+  │  audit + score      │ ──────► │  plan / apply / undo │
+  │  never mutates host │         │  optional automation │
+  └─────────────────────┘         └──────────────────────┘
+```
+
+1. Run a **read-only audit** on the VPS (`audit.sh` or the release binary).
+2. Read the **hardening guide** (`--guide` / `--guide-only`) for ordered manual steps and verify commands.
+3. When you are ready to automate, use **securemyvps** on the same host (it reuses these checks in-process).
 
 ## What this audit pack covers
 
@@ -21,6 +42,17 @@ Read-only Linux VPS security inspection and scoring (Go, `CGO_ENABLED=0` static 
 | **7.** Automatic security updates | `VPS-UPD-001` | 10 | `unattended-upgrades` (Debian/Ubuntu) or `dnf-automatic` (RHEL family) is configured for security updates and its systemd timer is enabled. Reports `/run/reboot-required` when present. |
 
 JSON output also includes raw `facts` (OS, host, SSH, firewall, listeners, users, Docker, web, updates) so downstream tooling can inspect the evidence.
+
+## Hardening guide (no changes to the server)
+
+After the audit, print a prioritized playbook (manual steps, verify commands, and pointers to `securemyvps` rules):
+
+```bash
+sudo ./vpsinspect --guide          # audit lines, then guide
+sudo ./vpsinspect --guide-only     # guide only
+```
+
+The guide orders work by risk (disruptive SSH/firewall steps last) and calls out checks that need your cloud provider or Cloudflare console.
 
 ## One-command audit
 
