@@ -68,7 +68,7 @@ curl -fsSL https://github.com/vpsinspect/vpsinspect/releases/latest/download/aud
 curl -fsSL https://github.com/vpsinspect/vpsinspect/releases/latest/download/audit.sh | sudo bash -s -- --json
 ```
 
-Interactive terminals get a readable report with score bar, emoji check cards, a **priority action list**, and a **copy-paste block for AI assistants**. Flags: `--plain` (legacy columns), `--no-color`, `--no-animate`.
+Interactive terminals get a readable report with score bar, emoji check cards, a **priority action list**, a **copy-paste block for any LLM**, and a final **Start here (path to 100/100)** summary. Flags: `--plain` (legacy columns), `--no-color`, `--no-animate`.
 
 ## Build
 
