@@ -227,6 +227,10 @@ func categoryIcon(category string) string {
 		return "🌐"
 	case "docker":
 		return "🐳"
+	case "auth":
+		return "🛡️"
+	case "monitoring":
+		return "📡"
 	default:
 		return "📋"
 	}

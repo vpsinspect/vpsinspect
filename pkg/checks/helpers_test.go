@@ -48,6 +48,12 @@ func goodFacts() facts.Facts {
 			SecurityUpdates: true,
 			Timer:           "enabled",
 		},
+		Bruteforce: facts.BruteforceFacts{
+			Fail2banInstalled: true,
+			Fail2banActive:    true,
+			SSHDJailEnabled:   true,
+		},
+		DockerGuard: facts.DockerGuardFacts{ManifestReadable: true},
 	}
 }
 

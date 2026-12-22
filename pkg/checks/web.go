@@ -108,8 +108,11 @@ func runWebCloudflare(f facts.Facts) Result {
 		isDocker := dockerPublishesPublicPort(f, ep.port, "tcp", ep.family) ||
 			dockerProxyWebEndpoint(f, ep.port, ep.family)
 		if isDocker {
-			// Docker-published ports are DNATed before host input rules and
-			// therefore bypass UFW/host-input filtering.
+			if f.DockerGuard.WebCloudflareOnly {
+				cfAllowed = true
+				passed = append(passed, fmt.Sprintf("%s is Docker-published; ingress limited to Cloudflare ranges via DOCKER-USER guard", evLabel))
+				continue
+			}
 			failed = append(failed, fmt.Sprintf("%s is published by Docker on a public interface and bypasses host-input firewall rules", evLabel))
 			continue
 		}

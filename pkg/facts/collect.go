@@ -21,8 +21,10 @@ type Facts struct {
 	Listeners []Listener    `json:"listeners"`
 	Users     UsersFacts    `json:"users"`
 	Docker    DockerFacts   `json:"docker"`
-	Web       WebFacts      `json:"web"`
-	Updates   UpdatesFacts  `json:"updates"`
+	Web          WebFacts          `json:"web"`
+	Updates      UpdatesFacts      `json:"updates"`
+	Bruteforce   BruteforceFacts   `json:"bruteforce"`
+	DockerGuard  DockerGuardFacts  `json:"docker_guard"`
 }
 
 // Collect reads local system facts without network access or writes.
@@ -51,8 +53,10 @@ func collectFromRoot(root string) (Facts, error) {
 		Listeners: listeners,
 		Users:     users,
 		Docker:    collectDocker(root),
-		Web:       detectCloudflared(root),
-		Updates:   collectUpdates(root, osInfo),
+		Web:         detectCloudflared(root),
+		Updates:     collectUpdates(root, osInfo),
+		Bruteforce:  collectBruteforce(root),
+		DockerGuard: collectDockerGuard(root),
 	}, nil
 }
 

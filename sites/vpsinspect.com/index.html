@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VpsInspect — read-only VPS security audit</title>
+  <meta name="description" content="One-line Linux VPS audit: score, Docker checks, and copy-paste fixes. Pair with SecureMyVPS for safe hardening.">
+  <style>
+    :root { --bg:#0b1020; --card:#121a32; --text:#e8eeff; --muted:#9aa8cc; --accent:#2f6bff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1 { font-size: 1.75rem; margin: 0 0 .5rem; }
+  .tag { display:inline-block; font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    p { color: var(--muted); }
+    a { color: var(--accent); }
+    pre { background: var(--card); border: 1px solid #243052; border-radius: .6rem; padding: 1rem; overflow:auto; font-size:.9rem; }
+    .row { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.5rem; }
+    .btn { display:inline-block; padding:.65rem 1rem; border-radius:.5rem; text-decoration:none; font-weight:600; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-ghost { border:1px solid #35456f; color:var(--text); }
+    footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="tag">Open source · MIT · zero telemetry</span>
+    <h1>VpsInspect</h1>
+    <p>Read-only security audit for Linux VPS and Docker hosts. Honest scoring, plain-language report, and a block you can paste into any AI for step-by-step fixes.</p>
+    <pre><code>curl -fsSL https://github.com/vpsinspect/vpsinspect/releases/latest/download/audit.sh | sudo bash</code></pre>
+    <div class="row">
+      <a class="btn btn-primary" href="https://github.com/vpsinspect/vpsinspect">GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/vpsinspect/vpsinspect/releases/latest">Latest release</a>
+      <a class="btn btn-ghost" href="https://securemyvps.com">SecureMyVPS →</a>
+    </div>
+    <footer>
+      Audit first with VpsInspect; apply safe fixes with <a href="https://securemyvps.com">securemyvps.com</a> when you are ready.
+    </footer>
+  </main>
+</body>
+</html>

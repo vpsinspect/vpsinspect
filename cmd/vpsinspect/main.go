@@ -22,6 +22,10 @@ type jsonReport struct {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "baseline" {
+		os.Exit(cmdBaseline(os.Args[2:]))
+	}
+
 	showVersion := flag.Bool("version", false, "print version and exit")
 	noColor := flag.Bool("no-color", false, "disable ANSI colors (emoji layout is kept on a terminal)")
 	noAnimate := flag.Bool("no-animate", false, "disable progressive reveal between sections")
