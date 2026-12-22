@@ -26,6 +26,8 @@ type DockerContainer struct {
 	Image       string          `json:"image,omitempty"`
 	Running     bool            `json:"running"`
 	NetworkMode string          `json:"network_mode,omitempty"`
+	Privileged  bool            `json:"privileged,omitempty"`
+	MountDocker bool            `json:"mount_docker_sock,omitempty"`
 	Ports       []PublishedPort `json:"ports,omitempty"`
 }
 
@@ -47,6 +49,8 @@ type dockerPortBinding struct {
 type dockerHostConfig struct {
 	PortBindings map[string][]dockerPortBinding `json:"PortBindings"`
 	NetworkMode  string                         `json:"NetworkMode"`
+	Privileged   bool                           `json:"Privileged"`
+	Binds        []string                       `json:"Binds"`
 }
 
 type dockerConfigV2 struct {
@@ -161,6 +165,8 @@ func collectDocker(root string) DockerFacts {
 			Image:       cfg.Config.Image,
 			Running:     cfg.State.Running,
 			NetworkMode: hc.NetworkMode,
+			Privileged:  hc.Privileged,
+			MountDocker: hcOK && bindsDockerSocket(hc.Binds),
 		}
 		ports, unresolved := resolveDockerPorts(hc, hcOK, cfg)
 		if unresolved {
@@ -175,6 +181,20 @@ func collectDocker(root string) DockerFacts {
 	})
 	out.Notes = dedupeStrings(out.Notes)
 	return out
+}
+
+func bindsDockerSocket(binds []string) bool {
+	for _, b := range binds {
+		parts := strings.SplitN(b, ":", 2)
+		if len(parts) == 0 {
+			continue
+		}
+		src := parts[0]
+		if strings.Contains(src, "docker.sock") {
+			return true
+		}
+	}
+	return false
 }
 
 func containerName(cfg dockerConfigV2, fallback string) string {

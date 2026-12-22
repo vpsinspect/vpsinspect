@@ -182,6 +182,21 @@ func Build(f facts.Facts, results []checks.Result, summary checks.Summary) Repor
 		pri += 10
 	}
 
+	if r, ok := idx["VPS-DRK-001"]; ok && needsWork(r.Status) {
+		add(Step{
+			Priority: pri, RuleIDs: []string{"VPS-DRK-001"}, Risk: RiskModerate,
+			Title: "Remove Docker host-escape settings from running containers",
+			Why:     r.Summary,
+			Do: []string{
+				"Never mount /var/run/docker.sock into app containers (Portainer is an exception — restrict who can reach it).",
+				"Drop --privileged and host network mode unless a workload truly needs them.",
+				"Recreate containers from updated compose files, then verify with docker ps.",
+			},
+			Verify: []string{"docker ps --format 'table {{.Names}}\t{{.Status}}'", "re-run vpsinspect"},
+		})
+		pri += 10
+	}
+
 	if r, ok := idx["VPS-FW-002"]; ok && needsWork(r.Status) {
 		add(Step{
 			Priority: pri, RuleIDs: []string{"VPS-FW-002"}, Risk: RiskModerate,

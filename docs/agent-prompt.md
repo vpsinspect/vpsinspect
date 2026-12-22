@@ -74,7 +74,7 @@ Use exactly one status per check/rule:
 - `SKIPPED_PRIVILEGE`: relevant data exists but is unreadable without root/privileges.
 - `UNKNOWN`: could not be determined, unsupported backend, or incomplete visibility.
 
-Never convert missing/unreadable evidence into `PASS`. Exclude `NOT_APPLICABLE`, `SKIPPED_PRIVILEGE`, and `UNKNOWN` from the score denominator, and clearly state that skipped/unknown checks are not verified. Score each evaluated check by weight: PASS = full, WARN = half, FAIL = zero. Weights from vpsinspect: VPS-WEB-001 10, VPS-FW-001 15, VPS-FW-002 10, VPS-SSH-001 10, VPS-SSH-002 15, VPS-SSH-003 10, VPS-ACC-001 10, VPS-SVC-001 15, VPS-UPD-001 10. Caps: public sensitive-service exposure caps at 49; failing both SSH password auth and root login caps at 65; any skipped/unknown caps at 89. Grades: A >= 90, B >= 80, C >= 70, D >= 60, F < 60; if nothing is applicable/evaluable, grade is N/A.
+Never convert missing/unreadable evidence into `PASS`. Exclude `NOT_APPLICABLE`, `SKIPPED_PRIVILEGE`, and `UNKNOWN` from the score denominator, and clearly state that skipped/unknown checks are not verified. Score each evaluated check by weight: PASS = full, WARN = half, FAIL = zero. Weights from vpsinspect: VPS-WEB-001 10, VPS-FW-001 15, VPS-FW-002 10, VPS-SSH-001 10, VPS-SSH-002 15, VPS-SSH-003 10, VPS-ACC-001 10, VPS-SVC-001 15, VPS-UPD-001 10, VPS-DRK-001 10. Caps: public sensitive-service exposure caps at 49; failing both SSH password auth and root login caps at 65; any skipped/unknown caps at 89. Grades: A >= 90, B >= 80, C >= 70, D >= 60, F < 60; if nothing is applicable/evaluable, grade is N/A.
 
 ## Required report format
 
