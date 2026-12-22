@@ -51,6 +51,13 @@ func parseCloudflarePrefixes() []netip.Prefix {
 	return out
 }
 
+// CloudflareCIDRStrings returns the embedded origin range list (read-only snapshot).
+func CloudflareCIDRStrings() []string {
+	out := make([]string, len(cloudflareCIDRs))
+	copy(out, cloudflareCIDRs)
+	return out
+}
+
 // IsCloudflareAddr reports whether addr falls inside the embedded snapshot.
 func IsCloudflareAddr(addr netip.Addr) bool {
 	addr = addr.Unmap()

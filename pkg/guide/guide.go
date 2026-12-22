@@ -182,6 +182,35 @@ func Build(f facts.Facts, results []checks.Result, summary checks.Summary) Repor
 		pri += 10
 	}
 
+	if r, ok := idx["VPS-BF-001"]; ok && needsWork(r.Status) {
+		add(Step{
+			Priority: pri, RuleIDs: []string{"VPS-BF-001"}, Risk: RiskSafe,
+			Title: "Enable fail2ban (or CrowdSec) for SSH",
+			Why:     r.Summary,
+			Do: []string{
+				"Install: apt install fail2ban",
+				"Enable sshd jail in /etc/fail2ban/jail.local",
+				"systemctl enable --now fail2ban",
+			},
+			Verify: []string{"fail2ban-client status sshd"},
+		})
+		pri += 10
+	}
+
+	if r, ok := idx["VPS-DRF-001"]; ok && needsWork(r.Status) {
+		add(Step{
+			Priority: pri, RuleIDs: []string{"VPS-DRF-001"}, Risk: RiskModerate,
+			Title: "Review attack-surface drift or refresh baseline",
+			Why:     r.Summary,
+			Do: []string{
+				"Run: sudo vpsinspect baseline diff",
+				"If changes are intentional: sudo vpsinspect baseline save",
+			},
+			Verify: []string{"sudo vpsinspect baseline diff"},
+		})
+		pri += 10
+	}
+
 	if r, ok := idx["VPS-DRK-001"]; ok && needsWork(r.Status) {
 		add(Step{
 			Priority: pri, RuleIDs: []string{"VPS-DRK-001"}, Risk: RiskModerate,
@@ -208,7 +237,7 @@ func Build(f facts.Facts, results []checks.Result, summary checks.Summary) Repor
 				"If you must publish: add DOCKER-USER iptables/nft rules or restrict in the provider firewall.",
 			},
 			Verify:   []string{"docker ps --format '{{.Names}} {{.Ports}}'", "ss -lntp | grep -E ':80|:443'"},
-			Automate: "VPS-FW-002",
+			Automate: "VPS-FW-002,VPS-WEB-001",
 		})
 		pri += 10
 	}
@@ -239,7 +268,7 @@ func Build(f facts.Facts, results []checks.Result, summary checks.Summary) Repor
 				"Enable Authenticated Origin Pulls so direct IP hits cannot impersonate your site.",
 			},
 			Verify:   []string{"pgrep -a cloudflared", "ss -lntp | grep -E ':80|:443'"},
-			Automate: "VPS-WEB-001",
+			Automate: "VPS-WEB-001,VPS-FW-002",
 		})
 	}
 

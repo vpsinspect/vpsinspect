@@ -117,6 +117,20 @@ func All() []Definition {
 			Weight:   10,
 			Run:      runDockerEscapeRisks,
 		},
+		{
+			ID:       "VPS-BF-001",
+			Title:    "SSH brute-force protection active",
+			Category: "auth",
+			Weight:   10,
+			Run:      runBruteforceProtection,
+		},
+		{
+			ID:       "VPS-DRF-001",
+			Title:    "No drift since saved baseline",
+			Category: "monitoring",
+			Weight:   5,
+			Run:      runDriftBaseline,
+		},
 	}
 	sort.Slice(defs, func(i, j int) bool { return defs[i].ID < defs[j].ID })
 	return defs

@@ -41,8 +41,17 @@
 | **6.** DB/Redis/admin panels off the public internet | `VPS-SVC-001` | 15 | Public listeners (or Docker publishes) for common database/cache ports and admin-panel/database processes are absent, blocked by the host firewall, or not publicly reachable. Any verified public exposure fails and is marked `critical`. |
 | **7.** Automatic security updates | `VPS-UPD-001` | 10 | `unattended-upgrades` (Debian/Ubuntu) or `dnf-automatic` (RHEL family) is configured for security updates and its systemd timer is enabled. Reports `/run/reboot-required` when present. |
 | **Docker** Self-hosted stack hygiene | `VPS-DRK-001` | 10 | Running containers must not mount `docker.sock`, run `--privileged`, or use host networking. `docker.sock` exposures are marked critical for scoring caps. |
+| **SSH brute-force** | `VPS-BF-001` | 10 | fail2ban (or equivalent) active with an SSH jail enabled. |
+| **Drift** (optional) | `VPS-DRF-001` | 5 | After `sudo vpsinspect baseline save`, flags new public listeners or Docker publishes. |
 
 JSON output also includes raw `facts` (OS, host, SSH, firewall, listeners, users, Docker, web, updates) so downstream tooling can inspect the evidence.
+
+## Drift baseline (optional)
+
+```bash
+sudo vpsinspect baseline save    # after the server looks right
+sudo vpsinspect baseline diff    # later: list what changed
+```
 
 ## Hardening guide (no changes to the server)
 

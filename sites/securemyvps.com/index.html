@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureMyVPS — guided hardening with rollback</title>
+  <meta name="description" content="Turn a VpsInspect audit into a plan and apply SSH, firewall, Docker ingress, and update fixes with backups and undo.">
+  <style>
+    :root { --bg:#07140f; --card:#0f2219; --text:#e9fff4; --muted:#9fd4b8; --accent:#10b272; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1 { font-size: 1.75rem; margin: 0 0 .5rem; }
+    .tag { display:inline-block; font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    p { color: var(--muted); }
+    a { color: var(--accent); }
+    pre { background: var(--card); border: 1px solid #1d4032; border-radius: .6rem; padding: 1rem; overflow:auto; font-size:.9rem; }
+    .row { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.5rem; }
+    .btn { display:inline-block; padding:.65rem 1rem; border-radius:.5rem; text-decoration:none; font-weight:600; }
+    .btn-primary { background:var(--accent); color:#04140d; }
+    .btn-ghost { border:1px solid #2a5c46; color:var(--text); }
+    footer { margin-top: 2.5rem; font-size: .85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="tag">Built on VpsInspect · rollback safety</span>
+    <h1>SecureMyVPS</h1>
+    <p>Same checks as VpsInspect, plus <strong>plan</strong>, <strong>apply</strong>, and <strong>undo</strong>. Dry-run first; disruptive SSH and firewall changes arm a rollback timer.</p>
+    <pre><code>curl -fsSL https://github.com/vpsinspect/vpsinspect/releases/latest/download/audit.sh | sudo bash
+curl -fsSL https://github.com/securemyvps/securemyvps/releases/latest/download/harden.sh | sudo bash -s -- plan
+sudo bash -s -- apply --dry-run --yes   # from harden.sh, when ready</code></pre>
+    <div class="row">
+      <a class="btn btn-primary" href="https://github.com/securemyvps/securemyvps">GitHub</a>
+      <a class="btn btn-ghost" href="https://github.com/securemyvps/securemyvps/releases/latest">Latest release</a>
+      <a class="btn btn-ghost" href="https://vpsinspect.com">VpsInspect →</a>
+    </div>
+    <footer>
+      Start with a read-only audit at <a href="https://vpsinspect.com">vpsinspect.com</a>, then harden here when the plan looks right.
+    </footer>
+  </main>
+</body>
+</html>

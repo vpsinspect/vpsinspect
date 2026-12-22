@@ -121,6 +121,15 @@ func runDockerFirewall(f facts.Facts) Result {
 			"Keep publishing sensitive ports to 127.0.0.1 only, or put them behind a private network/VPN.",
 			ev...)
 	}
+	if f.DockerGuard.CoversAllPublicPublishes(f.Docker.Containers) {
+		ev := append([]string{}, public...)
+		ev = append(ev, "securemyvps DOCKER-USER ingress guard is active for these bindings")
+		ev = append(ev, "bindings remain on public interfaces; confirm filters with external checks")
+		return result(StatusPass,
+			"Docker publishes ports publicly, but DOCKER-USER ingress filtering is active for every binding.",
+			"Prefer loopback binds long term; keep the guard manifest in sync after stack changes.",
+			ev...)
+	}
 	ev := append([]string{}, public...)
 	if f.Firewall.Status == facts.FirewallActive {
 		ev = append(ev, fmt.Sprintf("host firewall backend %s does not filter Docker-published ports by default", f.Firewall.Backend))

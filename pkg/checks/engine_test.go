@@ -7,8 +7,8 @@ import (
 func TestAllChecksRegisteredAndSorted(t *testing.T) {
 	defs := All()
 	wantIDs := []string{
-		"VPS-ACC-001", "VPS-DRK-001", "VPS-FW-001", "VPS-FW-002", "VPS-SSH-001", "VPS-SSH-002",
-		"VPS-SSH-003", "VPS-SVC-001", "VPS-UPD-001", "VPS-WEB-001",
+		"VPS-ACC-001", "VPS-BF-001", "VPS-DRF-001", "VPS-DRK-001", "VPS-FW-001", "VPS-FW-002",
+		"VPS-SSH-001", "VPS-SSH-002", "VPS-SSH-003", "VPS-SVC-001", "VPS-UPD-001", "VPS-WEB-001",
 	}
 	if len(defs) != len(wantIDs) {
 		t.Fatalf("got %d checks, want %d", len(defs), len(wantIDs))
@@ -27,6 +27,8 @@ func TestEvaluateGoodFacts(t *testing.T) {
 	results := Evaluate(goodFacts())
 	wantStatus := map[string]Status{
 		"VPS-ACC-001": StatusPass,
+		"VPS-BF-001":  StatusPass,
+		"VPS-DRF-001": StatusNotApplicable,
 		"VPS-DRK-001": StatusNotApplicable,
 		"VPS-FW-001":  StatusPass,
 		"VPS-FW-002":  StatusNotApplicable,
@@ -52,7 +54,7 @@ func TestEvaluateGoodFacts(t *testing.T) {
 		}
 	}
 	s := Summarize(results)
-	if s.Total != 10 || s.Passed != 7 || s.NotApplicable != 3 || s.Score != 100 || s.Grade != "A" || s.ScoreCapped {
+	if s.Total != 12 || s.Passed != 8 || s.NotApplicable != 4 || s.Score != 100 || s.Grade != "A" || s.ScoreCapped {
 		t.Fatalf("unexpected summary: %+v", s)
 	}
 }
