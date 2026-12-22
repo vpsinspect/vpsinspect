@@ -40,6 +40,7 @@
 | | `VPS-ACC-001` | 10 | At least one non-root login account has sudo rights via the `sudo`/`wheel` group, `/etc/sudoers`, or `/etc/sudoers.d/*`. |
 | **6.** DB/Redis/admin panels off the public internet | `VPS-SVC-001` | 15 | Public listeners (or Docker publishes) for common database/cache ports and admin-panel/database processes are absent, blocked by the host firewall, or not publicly reachable. Any verified public exposure fails and is marked `critical`. |
 | **7.** Automatic security updates | `VPS-UPD-001` | 10 | `unattended-upgrades` (Debian/Ubuntu) or `dnf-automatic` (RHEL family) is configured for security updates and its systemd timer is enabled. Reports `/run/reboot-required` when present. |
+| **Docker** Self-hosted stack hygiene | `VPS-DRK-001` | 10 | Running containers must not mount `docker.sock`, run `--privileged`, or use host networking. `docker.sock` exposures are marked critical for scoring caps. |
 
 JSON output also includes raw `facts` (OS, host, SSH, firewall, listeners, users, Docker, web, updates) so downstream tooling can inspect the evidence.
 

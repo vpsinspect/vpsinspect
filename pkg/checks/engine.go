@@ -110,6 +110,13 @@ func All() []Definition {
 			Weight:   10,
 			Run:      runWebCloudflare,
 		},
+		{
+			ID:       "VPS-DRK-001",
+			Title:    "Docker host-escape risks contained",
+			Category: "docker",
+			Weight:   10,
+			Run:      runDockerEscapeRisks,
+		},
 	}
 	sort.Slice(defs, func(i, j int) bool { return defs[i].ID < defs[j].ID })
 	return defs

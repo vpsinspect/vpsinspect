@@ -21,6 +21,31 @@ func writeDockerContainer(t *testing.T, root, dataRoot, id, hostconfig, config s
 	return dir
 }
 
+func TestCollectDockerPrivilegedAndSocket(t *testing.T) {
+	root := t.TempDir()
+	hostconfig := `{
+	  "NetworkMode":"bridge",
+	  "Privileged":true,
+	  "Binds":["/var/run/docker.sock:/var/run/docker.sock"]
+	}`
+	config := `{
+	  "Name":"/evil",
+	  "State":{"Running":true},
+	  "Config":{"Image":"alpine"},
+	  "NetworkSettings":{"Ports":{}}
+	}`
+	writeDockerContainer(t, root, "/var/lib/docker", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", hostconfig, config)
+
+	f := collectDocker(root)
+	if len(f.Containers) != 1 {
+		t.Fatalf("containers: %+v", f.Containers)
+	}
+	ctr := f.Containers[0]
+	if !ctr.Privileged || !ctr.MountDocker {
+		t.Fatalf("want privileged+sock, got %+v", ctr)
+	}
+}
+
 func TestCollectDockerAbsent(t *testing.T) {
 	f := collectDocker(t.TempDir())
 	if f.Present || !f.Readable {

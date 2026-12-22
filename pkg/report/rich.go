@@ -22,11 +22,19 @@ func renderRich(w io.Writer, f facts.Facts, results []checks.Result, s checks.Su
 	}
 
 	outPrintln(w)
-	outPrintln(w, st.bold("  📖  VPS security snapshot"))
+	title := "  📖  VPS security snapshot"
+	if opts.Mode == ModePlan {
+		title = "  🛡️  VPS hardening plan"
+	}
+	outPrintln(w, st.bold(title))
 	outPrintln(w, st.dim("  ─────────────────────────────────────────────────────"))
 	pause(60 * time.Millisecond)
 
-	outPrintf(w, "\n  %s %s\n", st.cyan("🔍"), st.bold(toolHeader()))
+	header := toolHeader()
+	if opts.ToolLabel != "" {
+		header = opts.ToolLabel
+	}
+	outPrintf(w, "\n  %s %s\n", st.cyan("🔍"), st.bold(header))
 	outPrintf(w, "  %s %s\n", st.dim("🖥"), hostLine(f))
 	if !f.Host.Root {
 		outPrintf(w, "  %s %s\n", st.yellow("🔒"), st.dim("Running without root — some checks may be skipped."))
@@ -82,7 +90,12 @@ func renderRich(w io.Writer, f facts.Facts, results []checks.Result, s checks.Su
 	pause(80 * time.Millisecond)
 	outPrintln(w)
 	outPrintln(w, st.dim("  ─────────────────────────────────────────────────────"))
-	outPrintf(w, "  %s %s\n", st.green("✓"), st.dim("Read-only audit — nothing on this server was changed."))
+	if opts.Mode == ModePlan {
+		outPrintf(w, "  %s %s\n", st.green("✓"), st.dim("Plan only — nothing on this server was changed yet."))
+		writePlanAutomation(w, opts.PlanActions, st)
+	} else {
+		outPrintf(w, "  %s %s\n", st.green("✓"), st.dim("Read-only audit — nothing on this server was changed."))
+	}
 	pause(60 * time.Millisecond)
 	writeActionPlan(w, f, results, s, st)
 }
@@ -212,6 +225,8 @@ func categoryIcon(category string) string {
 		return "🔄"
 	case "web":
 		return "🌐"
+	case "docker":
+		return "🐳"
 	default:
 		return "📋"
 	}

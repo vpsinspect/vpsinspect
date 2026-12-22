@@ -10,6 +10,25 @@ import (
 	"github.com/vpsinspect/vpsinspect/pkg/version"
 )
 
+// Mode selects product-specific framing in the rich report.
+type Mode string
+
+const (
+	// ModeAudit is the default vpsinspect read-only report.
+	ModeAudit Mode = "audit"
+	// ModePlan is securemyvps plan: same audit cards plus an automation section.
+	ModePlan Mode = "plan"
+)
+
+// PlanAction is one securemyvps remediation listed after the audit.
+type PlanAction struct {
+	RuleID     string
+	Risk       string
+	Title      string
+	Automated  bool
+	SkipReason string
+}
+
 // Options controls terminal rendering.
 type Options struct {
 	// Plain uses the legacy column layout (no emoji, no ANSI). Use for pipes and scripts.
@@ -18,6 +37,12 @@ type Options struct {
 	Color bool
 	// Animate adds short pauses between sections (TTY interactive runs only).
 	Animate bool
+	// Mode changes titles and footers (securemyvps plan).
+	Mode Mode
+	// ToolLabel overrides the default vpsinspect version line (e.g. securemyvps + vpsinspect).
+	ToolLabel string
+	// PlanActions lists automations when ModePlan is set.
+	PlanActions []PlanAction
 }
 
 // IsTerminal reports whether w is a character device (interactive terminal).
